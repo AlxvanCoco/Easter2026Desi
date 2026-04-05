@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Five Scholars — Easter Logic Puzzle</title>
+<style>
+:root{
+  --bg:#faf9f4;--bg2:#f2f0e8;--bg3:#e8e5d8;
+  --text:#1a1a12;--text2:#5a5a44;--text3:#9a9a7a;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.26);
+  --accent:#534AB7;--acc-bg:#EEEDFE;--acc-t:#3C3489;
+  --yes:#1f7a4a;--yes-bg:#e8f5ee;--yes-b:#2d8a5e;
+  --no:#888870;--no-bg:#eeece0;
+  --err:#b03020;--err-bg:#fdecea;
+  --gold:#7a5c00;--gold-bg:#fdf4d0;
+  --r:10px;--rsm:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141410;--bg2:#1e1e18;--bg3:#282820;
+  --text:#f0ede0;--text2:#a0a080;--text3:#606050;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.24);
+  --accent:#9490e0;--acc-bg:#1e1c38;--acc-t:#c0bcf8;
+  --yes:#4ec98a;--yes-bg:#0a2818;--yes-b:#2d8a5e;
+  --no:#606050;--no-bg:#222218;
+  --err:#e06050;--err-bg:#2e1010;
+  --gold:#d4a830;--gold-bg:#261e00;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{max-width:720px;margin:0 auto;padding:2rem 1.25rem 5rem}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+h1{font-size:26px;font-weight:600;margin-bottom:6px}
+.subtitle{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:2rem;max-width:520px}
+.intro{font-size:13px;color:var(--text2);line-height:1.85;padding:14px 18px;border-left:3px solid var(--border2);background:var(--bg2);border-radius:0 var(--rsm) var(--rsm) 0;margin-bottom:2rem}
+.intro strong{color:var(--text);font-weight:500}
+.legend{display:flex;gap:16px;margin-bottom:1.5rem;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)}
+.leg-sw{width:30px;height:26px;border:1px solid var(--border2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.clues-wrap{margin-bottom:2rem}
+.ctoggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);font-size:13px;color:var(--text2);cursor:pointer;text-align:left}
+.ctoggle:hover{background:var(--bg3)}
+.ctoggle .arr{font-size:11px;transition:transform .2s}
+.ctoggle.open .arr{transform:rotate(90deg)}
+.cpanel{display:none;margin-top:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cpanel.show{display:block}
+.clue{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.85;color:var(--text)}
+.clue:last-child{border-bottom:none}
+.cn{font-size:11px;font-weight:700;font-family:monospace;color:var(--text3);padding-top:3px;min-width:20px;flex-shrink:0}
+.cl em{font-style:italic;color:var(--text)}
+.cl strong{font-weight:500;color:var(--text)}
+.grid-section{margin-bottom:1.75rem}
+.grid-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--rsm);border:1px solid var(--border)}
+table.lg{border-collapse:collapse;width:100%}
+table.lg th{font-size:11px;font-weight:500;color:var(--text2);padding:8px 5px;text-align:center;border:1px solid var(--border);background:var(--bg2);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+table.lg th .sub{display:block;font-size:9px;color:var(--text3);font-weight:400;margin-top:1px;letter-spacing:.02em}
+table.lg th.rh{text-align:right;padding-right:14px;min-width:100px;font-size:12px;font-weight:600;color:var(--text);background:var(--bg2)}
+table.lg td.rl{font-size:12px;font-weight:500;color:var(--text);text-align:right;padding:5px 14px 5px 8px;border:1px solid var(--border);background:var(--bg2);white-space:nowrap}
+table.lg td.cell{width:58px;height:42px;text-align:center;vertical-align:middle;border:1px solid var(--border);cursor:pointer;font-size:18px;font-weight:700;background:var(--bg);transition:background .1s;user-select:none;-webkit-user-select:none}
+table.lg td.cell:active{transform:scale(.94)}
+table.lg td.cell.yes{background:var(--yes-bg);color:var(--yes);border-color:var(--yes-b)}
+table.lg td.cell.no{background:var(--no-bg);color:var(--no);font-size:13px}
+table.lg td.cell.err{background:var(--err-bg) !important;color:var(--err) !important}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.btn{padding:10px 20px;font-size:13px;font-weight:500;border-radius:var(--rsm);border:1px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(.97)}
+.btn.go{border-color:var(--accent);color:var(--acc-t);background:var(--acc-bg)}
+.status{font-size:13px;text-align:center;min-height:20px;padding:6px 4px;color:var(--text2)}
+.reveal{display:none;margin-top:1.5rem;padding:28px 24px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg2);text-align:center}
+.rev-eye{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.rev-char{font-size:24px;font-weight:700;color:var(--text);margin-bottom:16px}
+.rev-loc{font-size:16px;font-weight:500;color:var(--gold);padding:12px 22px;background:var(--gold-bg);border-radius:var(--rsm);display:inline-block;margin-bottom:18px;letter-spacing:.01em}
+.rev-txt{font-size:13px;color:var(--text2);line-height:1.85;max-width:480px;margin:0 auto 1.5rem}
+.sol-tbl{width:100%;border-collapse:collapse;font-size:12px;text-align:left;margin-top:1rem}
+.sol-tbl th{background:var(--bg3);padding:7px 10px;font-weight:500;color:var(--text2);border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.sol-tbl td{padding:7px 10px;border:1px solid var(--border);color:var(--text);vertical-align:top}
+.sol-tbl tr:nth-child(even) td{background:var(--bg2)}
+.egg-row td{color:var(--gold);font-weight:600}
+hr{border:none;border-top:1px solid var(--border);margin:2rem 0}
+@media(max-width:500px){
+  .page{padding:1.5rem 1rem 4rem}
+  h1{font-size:21px}
+  table.lg th{font-size:10px;padding:6px 3px}
+  table.lg td.cell{width:46px;height:40px;font-size:16px}
+  .btn{padding:9px 14px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="eyebrow">Easter Hunt &mdash; Player 3 &mdash; Riddle 4</div>
+<h1>Five Scholars</h1>
+<div class="subtitle">A logic puzzle. Five scholars. Five languages. Five hiding places. One Easter egg. Every clue is indirect — nothing is named directly. Deduce your way to the egg.</div>
+
+<div class="intro">
+  <strong>The scenario:</strong> Five scholars, each from a different fictional universe, hid something in the apartment. Each wrote their message in a different language. Each chose a different hiding place across three rooms.<br><br>
+  <strong>Your task:</strong> using only the nine clues below, deduce the complete assignment. When the grid is solved, the egg's precise location is revealed.<br><br>
+  <strong>How to use the grid:</strong> click a cell once for <span style="color:var(--yes);font-weight:500">&#10003; YES</span>, again for <span style="color:var(--no);font-weight:500">&times; NO</span>, again to clear. Each scholar must end up with exactly one language and one location marked YES.
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-sw yes" style="background:var(--yes-bg);color:var(--yes);border-color:var(--yes-b)">&#10003;</div>Confirmed match</div>
+  <div class="leg"><div class="leg-sw" style="background:var(--no-bg);color:var(--no);font-size:13px">&times;</div>Eliminated</div>
+  <div class="leg"><div class="leg-sw" style="background:var(--bg)"></div>Unknown</div>
+</div>
+
+<div class="clues-wrap">
+  <button class="ctoggle" id="ctbtn" onclick="toggleClues()">
+    <span>Show the nine clues</span><span class="arr" id="ctarr">&#9658;</span>
+  </button>
+  <div class="cpanel" id="cpanel">
+
+    <div class="clue">
+      <span class="cn">C1</span>
+      <span class="cl">The Grey Pilgrim's language is the one in which the poem <em>Wulf and Eadwacer</em> was composed — a riddle-elegy of longing and separation whose manuscript sits in a single surviving codex in Exeter Cathedral.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C2</span>
+      <span class="cl">The scholar who chose Old English as their medium left their note in the only piece of furniture in the bedroom whose purpose is the <em>production</em> of written work — not its storage, not rest, not display.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C3</span>
+      <span class="cl">Vin concealed her note within the bedroom, but not in the same piece of furniture as the Grey Pilgrim. Her language is the one in which Schopenhauer wrote <em>Die Welt als Wille und Vorstellung</em>, and in which the Brothers Grimm collected their fairy tales — though she chose it for neither of those reasons.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C4</span>
+      <span class="cl">The Aes Sedai chose the tongue that Hippocrates used to describe the four humours, and in which Aristotle's <em>Organon</em> laid down the first systematic rules for deductive reasoning. She is not in the bedroom.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C5</span>
+      <span class="cl">Both the Aes Sedai and the archmage of the Conclave of High Sorcery chose the same room — the one devoted to the maintenance of the body — though each chose a different hiding place within it.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C6</span>
+      <span class="cl">The hiding place chosen by the Aes Sedai requires the seeker to descend — the object is accessed from above, and its contents rest below the level of the basin used for washing hands.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C7</span>
+      <span class="cl">The archmage wrote in the tongue that Cicero used in his orations, that Aquinas used in his <em>Summa</em>, and that served as the universal language of European scholarship for over a millennium — the language his own Order would have used to condemn him, had they known his secrets.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C8</span>
+      <span class="cl">Zakalwe concealed the Easter egg in the room of garments. He wrote his message in the language whose grammar was formalised by Pāṇini in the <em>Ashtadhyayi</em> — a work of such precision that 20th-century linguists described it as the first generative grammar in history.</span>
+    </div>
+
+    <div class="clue">
+      <span class="cn">C9</span>
+      <span class="cl">Vin's hiding place is not the desk. She chose a place that is horizontal, accessed by bending low, and moves with the furniture it belongs to. There are four such places in the bedroom; she chose the one whose position from the left, when counted, equals the number of primary antagonists in Tolkien's essay <em>Beowulf: The Monsters and the Critics</em>.</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="grid-section">
+  <div class="grid-label">Languages</div>
+  <div class="scroll"><table class="lg" id="lang-grid"></table></div>
+</div>
+
+<div class="grid-section">
+  <div class="grid-label">Hiding places</div>
+  <div class="scroll"><table class="lg" id="loc-grid"></table></div>
+</div>
+
+<div class="ctrls">
+  <button class="btn go" onclick="checkSolution()">Check solution</button>
+  <button class="btn" onclick="resetAll()">Reset</button>
+  <button class="btn" onclick="showSolution()">Reveal answer</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<div class="reveal" id="reveal">
+  <div class="rev-eye">The Easter egg was hidden by</div>
+  <div class="rev-char">Cheradenine Zakalwe</div>
+  <div class="rev-loc">Dressing room &mdash; left side of closet &mdash; top shelf</div>
+  <div class="rev-txt">
+    Zakalwe &mdash; the Culture's most morally compromised operative, the man whose true history stretches back further than anyone suspects &mdash; wrote his message in Sanskrit, the oldest attested literary language of the Indo-European family. He chose the room of garments, and placed the egg where it would be found only by someone who completed the full chain of deduction.<br><br>
+    <strong>The Easter egg is on the top shelf, left side of the closet, in the dressing room.</strong>
+  </div>
+  <table class="sol-tbl">
+    <tr><th>Scholar</th><th>Universe</th><th>Language</th><th>Location</th></tr>
+    <tr><td>Gandalf</td><td>Tolkien / Middle-earth</td><td>Old English</td><td>Desk drawer — bedroom</td></tr>
+    <tr><td>Vin</td><td>Sanderson / Mistborn</td><td>German</td><td>3rd under-bed drawer from left — bedroom</td></tr>
+    <tr><td>Moiraine</td><td>Jordan / Wheel of Time</td><td>Ancient Greek</td><td>Under-sink cabinet — bathroom</td></tr>
+    <tr><td>Raistlin</td><td>Weis / Dragonlance</td><td>Latin</td><td>Medication cabinet — bathroom</td></tr>
+    <tr class="egg-row"><td>Zakalwe &#8592; EGG</td><td>Banks / Culture</td><td>Sanskrit</td><td>Left closet, top shelf — dressing room</td></tr>
+  </table>
+</div>
+
+</div>
+<script>
+const S=['Gandalf','Vin','Moiraine','Raistlin','Zakalwe'];
+const L=['Old English','German','Ancient Greek','Latin','Sanskrit'];
+const P=[
+  {n:'Desk drawer',r:'bedroom'},
+  {n:'3rd under-bed drawer from left',r:'bedroom'},
+  {n:'Under-sink cabinet',r:'bathroom'},
+  {n:'Medication cabinet',r:'bathroom'},
+  {n:'Left closet, top shelf',r:'dressing room'}
+];
+const SL={Gandalf:'Old English',Vin:'German',Moiraine:'Ancient Greek',Raistlin:'Latin',Zakalwe:'Sanskrit'};
+const SP={Gandalf:'Desk drawer',Vin:'3rd under-bed drawer from left',Moiraine:'Under-sink cabinet',Raistlin:'Medication cabinet',Zakalwe:'Left closet, top shelf'};
+
+const stL={},stP={};
+S.forEach(s=>{stL[s]={};stP[s]={};L.forEach(l=>stL[s][l]=0);P.forEach(p=>stP[s][p.n]=0);});
+
+function bGrid(id,items,st){
+  const t=document.getElementById(id);t.innerHTML='';
+  const hr=document.createElement('tr');
+  const th0=document.createElement('th');th0.className='rh';th0.textContent='Scholar';hr.appendChild(th0);
+  items.forEach(item=>{
+    const th=document.createElement('th');
+    const nm=typeof item==='string'?item:item.n;
+    const sub=item.r?'<span class="sub">'+item.r+'</span>':'';
+    th.innerHTML=nm+sub;hr.appendChild(th);
+  });
+  t.appendChild(hr);
+  S.forEach(scholar=>{
+    const tr=document.createElement('tr');
+    const tl=document.createElement('td');tl.className='rl';tl.textContent=scholar;tr.appendChild(tl);
+    items.forEach(item=>{
+      const key=typeof item==='string'?item:item.n;
+      const td=document.createElement('td');td.className='cell';
+      const v=st[scholar][key];
+      if(v===1){td.classList.add('yes');td.textContent='\u2713';}
+      else if(v===-1){td.classList.add('no');td.textContent='\u00d7';}
+      td.addEventListener('click',()=>{st[scholar][key]=(st[scholar][key]||0)===0?1:(st[scholar][key]===1?-1:0);rebuild();});
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+}
+
+function rebuild(){bGrid('lang-grid',L,stL);bGrid('loc-grid',P,stP);}
+
+function countYes(st){let n=0;S.forEach(s=>Object.values(st[s]).forEach(v=>{if(v===1)n++;}));return n;}
+
+function checkSolution(){
+  const st=document.getElementById('status');
+  const ly=countYes(stL),py=countYes(stP);
+  if(ly<5||py<5){st.style.color='var(--text2)';st.textContent='Not complete — each scholar needs exactly one language and one location marked YES. ('+ly+'/5 languages, '+py+'/5 locations)';return;}
+  let ok=true;
+  S.forEach(s=>{
+    if(stL[s][SL[s]]!==1||stP[s][SP[s]]!==1)ok=false;
+    L.forEach(l=>{if(l!==SL[s]&&stL[s][l]===1)ok=false;});
+    P.forEach(p=>{if(p.n!==SP[s]&&stP[s][p.n]===1)ok=false;});
+  });
+  if(ok){st.style.color='var(--yes)';st.textContent='Every deduction is correct. The egg\u2019s location is revealed below.';document.getElementById('reveal').style.display='block';document.getElementById('reveal').scrollIntoView({behavior:'smooth',block:'start'});}
+  else{st.style.color='var(--err)';st.textContent='At least one cell is incorrect. Re-examine the clues carefully.';}
+}
+
+function resetAll(){S.forEach(s=>{L.forEach(l=>stL[s][l]=0);P.forEach(p=>stP[s][p.n]=0);});document.getElementById('reveal').style.display='none';document.getElementById('status').textContent='';rebuild();}
+
+function showSolution(){
+  S.forEach(s=>{L.forEach(l=>stL[s][l]=l===SL[s]?1:-1);P.forEach(p=>stP[s][p.n]=p.n===SP[s]?1:-1);});
+  rebuild();const st=document.getElementById('status');st.style.color='var(--yes)';st.textContent='Solution revealed.';document.getElementById('reveal').style.display='block';document.getElementById('reveal').scrollIntoView({behavior:'smooth',block:'start'});}
+
+function toggleClues(){const p=document.getElementById('cpanel'),b=document.getElementById('ctbtn'),a=document.getElementById('ctarr'),open=p.classList.contains('show');p.classList.toggle('show');b.classList.toggle('open');b.querySelector('span').textContent=open?'Show the nine clues':'Hide clues';a.style.transform=open?'':'rotate(90deg)';}
+
+rebuild();
+</script>
+</body>
+</html>
